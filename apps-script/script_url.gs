@@ -16,7 +16,7 @@
      un monto nuevo. El formulario envía &cliente=...&cantidad=N.
    ========================================================= */
 
-const SHEET_ID = '1zIM2d9d-ILpChn4EVlLFkkZY_Rgod0y3i1a0dxWNatQ'; // Archivo ACTIVO. Tras crear el 2027, pega aquí el ID nuevo.
+const SHEET_ID = '1Ij6wkciJH6qalYQ5hrci6UDDZqcn4MEn2Davuy03IWg'; // Archivo ACTIVO = CUADRO 2027.
 const SHEET_ID_2026 = '1zIM2d9d-ILpChn4EVlLFkkZY_Rgod0y3i1a0dxWNatQ'; // Archivo 2026: origen para copiar el catálogo al crear el 2027.
 const SHEET_NAME = 'NUEVO PEDIDO';
 const CLIENTES_SHEET = 'CLIENTES';
