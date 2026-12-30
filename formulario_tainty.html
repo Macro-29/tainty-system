@@ -1050,9 +1050,7 @@ function copiarPreview() {
 
 async function estimarNumeroPedido() {
   try {
-    const f = (document.getElementById('f-fecha') || {}).value || '';
-    const anio = f ? f.slice(0, 4) : new Date().getFullYear();
-    const data = await jsonp(`${SCRIPT_URL}?action=ultimoNum&anio=${anio}`);
+    const data = await jsonp(`${SCRIPT_URL}?action=ultimoNum`);
     if (data && data.success && data.siguiente) return data.siguiente;
   } catch(e) {}
   return '(registrado)';

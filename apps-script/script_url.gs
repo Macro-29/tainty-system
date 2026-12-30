@@ -302,9 +302,10 @@ function guardarNuevoPedido(data) {
     if (colA[i][0] === '') { nuevaFila = i + 1; break; }
   }
   const fechaBase = new Date(data.fecha + 'T12:00:00');
-  // ID año-consciente: 2027-0001, 2027-0002, ... Reinicia por año y nunca
-  // repite dentro del mismo cuadro. En un archivo nuevo vacío arranca en -0001.
-  const nuevoPedido = siguienteNumPedido_(sheet, fechaBase.getFullYear());
+  // ID según el AÑO DEL CUADRO (del nombre del archivo, p.ej. "...2027"),
+  // NO según la fecha del pedido. Así el cuadro 2027 numera 2027-0001, 2027-0002…
+  // aunque se registre un pedido con fecha de diciembre 2026.
+  const nuevoPedido = siguienteNumPedido_(sheet, anioCuadro_(ss));
   const fechaFormateada = Utilities.formatDate(fechaBase, 'America/Lima', 'dd/MM/yyyy');
   const cantidad = parseInt(data.cantidad);
   const precio = parseFloat(data.precio);
@@ -419,6 +420,20 @@ function guardarNuevoPedido(data) {
 }
 
 /**
+ * Año del cuadro ACTIVO, tomado del NOMBRE del archivo (p.ej. "TAINTY —
+ * PEDIDOS 2027" → 2027). Así la numeración no depende de la fecha del pedido
+ * ni de la fecha actual, y el año que viene funciona solo con renombrar/crear
+ * el archivo "...2028". Si el nombre no trae año, cae al año actual.
+ */
+function anioCuadro_(ss) {
+  try {
+    const m = String(ss.getName()).match(/(20\d{2})/);
+    if (m) return parseInt(m[1], 10);
+  } catch (e) {}
+  return new Date().getFullYear();
+}
+
+/**
  * Siguiente N° de pedido con formato año-consciente: "AAAA-####".
  * Busca en la columna A el mayor correlativo con el prefijo del año y le suma 1.
  * En un cuadro nuevo y vacío arranca en "AAAA-0001".
@@ -486,8 +501,7 @@ function doGet(e) {
     // para que el formulario lo previsualice. Acepta &anio= opcional.
     const ss = SpreadsheetApp.openById(SHEET_ID);
     const sheet = ss.getSheetByName(SHEET_NAME);
-    const anio = parseInt(e.parameter.anio, 10) || new Date().getFullYear();
-    result = { success: true, siguiente: siguienteNumPedido_(sheet, anio) };
+    result = { success: true, siguiente: siguienteNumPedido_(sheet, anioCuadro_(ss)) };
   } else if (e && e.parameter && e.parameter.action === 'repararPagosIniciales') {
     // Repara filas de PAGOS afectadas por el bug del abono por defecto.
     // Usar &dry=1 para solo previsualizar (no escribe nada).
