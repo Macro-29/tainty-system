@@ -72,11 +72,29 @@ body::before{
   z-index:0;
 }
 
-/* Topbar */
+/* =========================================================
+   Aurora animada de fondo (compartida por todos los módulos).
+   El <div class="aurora"> lo inyecta common.js automáticamente.
+   Decorativa: va detrás de todo el contenido.
+   ========================================================= */
+.aurora{position:fixed;inset:-20% -10%;z-index:0;pointer-events:none;overflow:hidden;filter:blur(64px);opacity:.55}
+.aurora span{position:absolute;display:block;border-radius:50%;mix-blend-mode:screen;will-change:transform}
+.aurora .a1{width:46vw;height:46vw;background:radial-gradient(circle,rgba(124,111,239,.5),transparent 70%);top:-8%;left:-5%;animation:drift1 22s ease-in-out infinite}
+.aurora .a2{width:42vw;height:42vw;background:radial-gradient(circle,rgba(62,207,142,.4),transparent 70%);bottom:-12%;right:-6%;animation:drift2 27s ease-in-out infinite}
+.aurora .a3{width:36vw;height:36vw;background:radial-gradient(circle,rgba(76,163,232,.38),transparent 70%);top:28%;right:18%;animation:drift3 31s ease-in-out infinite}
+@keyframes drift1{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(8%,10%) scale(1.15)}}
+@keyframes drift2{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-10%,-6%) scale(1.12)}}
+@keyframes drift3{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-7%,12%) scale(1.2)}}
+:root[data-theme="light"] .aurora{opacity:.4;mix-blend-mode:normal}
+@media(prefers-reduced-motion:reduce){.aurora span{animation:none}}
+
+/* Topbar — vidrio translúcido para que la aurora se asome detrás. */
 .topbar{
   display:flex;align-items:center;justify-content:space-between;
   padding:1rem 1.5rem;
   background:var(--surface);
+  background:color-mix(in srgb,var(--surface) 72%,transparent);
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
   border-bottom:1px solid var(--border);
   position:sticky;top:0;z-index:10;
 }
@@ -86,7 +104,16 @@ body::before{
   color:var(--text);
   text-transform:uppercase;
 }
-.logo span{color:var(--purple)}
+/* Brillo en movimiento sobre la parte coloreada del logo (compartido). */
+.logo span{
+  background:linear-gradient(100deg,var(--purple) 0%,var(--blue) 50%,var(--purple) 100%);
+  background-size:200% auto;-webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;color:transparent;
+  filter:drop-shadow(0 0 12px rgba(124,111,239,.3));
+  animation:logoShine 6s linear infinite;
+}
+@keyframes logoShine{to{background-position:200% center}}
+@media(prefers-reduced-motion:reduce){.logo span{animation:none}}
 .topbar-right{display:flex;align-items:center;gap:8px}
 .back-btn{
   font-size:12px;padding:5px 12px;border-radius:20px;

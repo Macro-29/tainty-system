@@ -56,9 +56,9 @@
 
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;padding:1rem 1.5rem 2rem}
 
-.ticket{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden;transition:border-color .2s;animation:fadeIn .3s ease}
+.ticket{background:var(--surface);background:color-mix(in srgb,var(--surface) 80%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid var(--border);border-radius:14px;overflow:hidden;transition:border-color .2s,transform .2s,box-shadow .2s;animation:fadeIn .3s ease}
 @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-.ticket:hover{border-color:var(--border2)}
+.ticket:hover{border-color:var(--border2);transform:translateY(-3px);box-shadow:0 14px 30px -18px rgba(0,0,0,.6)}
 /* Fondo suave segun estado de entrega / pedido nuevo */
 .ticket.ticket-vencido{border-color:rgba(232,82,74,.65)}
 .ticket.ticket-vencido:hover{border-color:rgba(232,82,74,.9)}

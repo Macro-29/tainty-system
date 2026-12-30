@@ -34,7 +34,7 @@ body{padding-bottom:4rem}
 .cot-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;align-items:start}
 @media(max-width:960px){.cot-grid{grid-template-columns:1fr}}
 
-.panel{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:1.1rem 1.15rem;margin-bottom:1rem}
+.panel{background:var(--surface);background:color-mix(in srgb,var(--surface) 82%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid var(--border);border-radius:16px;padding:1.1rem 1.15rem;margin-bottom:1rem}
 .panel-title{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;color:var(--text);display:flex;align-items:center;gap:8px;margin-bottom:.9rem}
 .panel-title .num{width:22px;height:22px;border-radius:7px;background:var(--purple-dim);color:var(--purple);font-size:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .panel-title .hint{font-size:11px;font-weight:400;color:var(--hint);margin-left:auto;letter-spacing:0}

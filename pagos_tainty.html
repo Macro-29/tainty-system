@@ -41,11 +41,11 @@
 .tab-content{display:none;padding:1.5rem;position:relative;z-index:1}
 .tab-content.active{display:block}
 .stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:1.5rem}
-.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:1.25rem}
+.stat-card{background:var(--surface);background:color-mix(in srgb,var(--surface) 80%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid var(--border);border-radius:14px;padding:1.25rem}
 .stat-label{font-size:12px;color:var(--muted);margin-bottom:6px}
 .stat-val{font-family:'DM Mono',monospace;font-size:20px;font-weight:500}
 .charts-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:1.5rem}
-.chart-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:1.25rem}
+.chart-card{background:var(--surface);background:color-mix(in srgb,var(--surface) 82%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid var(--border);border-radius:14px;padding:1.25rem}
 .chart-card.full{grid-column:1/-1}
 .chart-title{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;margin-bottom:1rem}
 .chart-wrap{position:relative;height:220px}
@@ -62,7 +62,7 @@
 .ftab.active{background:var(--purple-dim);color:var(--purple);border-color:rgba(124,111,239,.3)}
 .btn-add-pago{font-size:13px;padding:8px 16px;border-radius:10px;border:none;background:var(--purple);color:#fff;cursor:pointer;font-family:'DM Sans',sans-serif;font-weight:500;white-space:nowrap}
 .btn-add-pago:hover{opacity:.85}
-.table-wrap{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden}
+.table-wrap{background:var(--surface);background:color-mix(in srgb,var(--surface) 82%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid var(--border);border-radius:14px;overflow-x:auto;-webkit-overflow-scrolling:touch}
 .table-scroll{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:13px}
 thead tr{background:var(--surface2);border-bottom:1px solid var(--border2)}

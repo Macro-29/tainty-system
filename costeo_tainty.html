@@ -64,7 +64,7 @@ body.has-barra{padding-bottom:76px}
 /* CARDS */
 .section-title{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;margin-bottom:4px}
 .section-sub{font-size:13px;color:var(--muted);margin-bottom:1.25rem}
-.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:1.25rem;margin-bottom:12px}
+.card{background:var(--surface);background:color-mix(in srgb,var(--surface) 82%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid var(--border);border-radius:14px;padding:1.25rem;margin-bottom:12px}
 /* PEDIDO SELECTOR */
 .pedido-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px;margin-bottom:1.25rem}
 .pedido-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1rem;cursor:pointer;transition:all .15s;position:relative}
@@ -78,7 +78,7 @@ body.has-barra{padding-bottom:76px}
 .pedido-qty{font-family:'DM Mono',monospace;font-size:13px;color:var(--amber);margin-top:4px}
 /* ESCALA SELECTOR */
 /* TABLA INSUMOS */
-.table-wrap{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden;margin-bottom:1rem}
+.table-wrap{background:var(--surface);background:color-mix(in srgb,var(--surface) 82%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid var(--border);border-radius:14px;overflow-x:auto;-webkit-overflow-scrolling:touch;margin-bottom:1rem}
 .table-scroll{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:13px}
 thead tr{background:var(--surface2);border-bottom:1px solid var(--border2)}
@@ -91,7 +91,7 @@ td{padding:10px 14px;color:var(--text);white-space:nowrap}
 .td-muted{color:var(--muted);font-size:12px}
 .proveedor-badge{font-size:11px;padding:2px 8px;border-radius:20px;background:var(--blue-dim);color:var(--blue);border:1px solid rgba(76,163,232,.2)}
 /* RESUMEN PROVEEDOR */
-.prov-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;margin-bottom:12px;overflow:hidden}
+.prov-card{background:var(--surface);background:color-mix(in srgb,var(--surface) 82%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid var(--border);border-radius:14px;margin-bottom:12px;overflow:hidden}
 .prov-header{padding:1rem 1.25rem;background:var(--surface2);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
 .prov-name{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;color:var(--text)}
 .prov-total{font-family:'DM Mono',monospace;font-size:14px;color:var(--amber)}

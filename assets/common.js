@@ -215,3 +215,24 @@ function cacheLeer(clave, maxEdadMs = 0) {
 
 // Note: individual pages declare their own MESES_ES (some uppercase, some title case).
 // Keeping per-page to avoid const redeclaration conflicts.
+
+/**
+ * Inyecta la aurora animada de fondo (decorativa) en cualquier módulo que
+ * cargue common.js, para que todos compartan el mismo estilo sin duplicar
+ * el markup. No hace nada si la página ya tiene una (ej. el index).
+ */
+(function inyectarAurora() {
+  function add() {
+    if (document.querySelector('.aurora')) return;
+    const a = document.createElement('div');
+    a.className = 'aurora';
+    a.setAttribute('aria-hidden', 'true');
+    a.innerHTML = '<span class="a1"></span><span class="a2"></span><span class="a3"></span>';
+    document.body.insertBefore(a, document.body.firstChild);
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', add);
+  } else {
+    add();
+  }
+})();
