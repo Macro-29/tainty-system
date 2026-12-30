@@ -1864,8 +1864,8 @@ async function cargarPedidosCola() {
     const res = await jsonp(PEDIDOS_URL + '?action=pedidos_activos&t=' + Date.now());
     if (res.success && res.pedidos) {
       pedidosEnCola = res.pedidos.slice().sort((a,b)=>{
-        const na=parseInt((a.numPedido||'P0').replace('P',''))||0;
-        const nb=parseInt((b.numPedido||'P0').replace('P',''))||0;
+        const na=parseInt((String(a.numPedido||'').match(/(\d+)\s*$/)||['','0'])[1],10)||0;
+        const nb=parseInt((String(b.numPedido||'').match(/(\d+)\s*$/)||['','0'])[1],10)||0;
         return nb-na;
       });
       if (!pedidosEnCola.length) {

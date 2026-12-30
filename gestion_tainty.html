@@ -281,8 +281,8 @@ async function cargarDatos(){
         const e=(p.estado||'').toLowerCase();
         return!e.includes('entregado')&&!e.includes('cancelado');
       }).sort((a,b)=>{
-        const na=parseInt((a.numPedido||'P0').replace('P',''))||0;
-        const nb=parseInt((b.numPedido||'P0').replace('P',''))||0;
+        const na=parseInt((String(a.numPedido||'').match(/(\d+)\s*$/)||['','0'])[1],10)||0;
+        const nb=parseInt((String(b.numPedido||'').match(/(\d+)\s*$/)||['','0'])[1],10)||0;
         return nb-na;
       });
     }
@@ -425,8 +425,8 @@ function getListaBase(){
       ||(p.cliente||'').toLowerCase().includes(q)
       ||(p.producto||'').toLowerCase().includes(q);
   }).sort((a,b)=>{
-    const na=parseInt((a.numPedido||'P0').replace('P',''))||0;
-    const nb=parseInt((b.numPedido||'P0').replace('P',''))||0;
+    const na=parseInt((String(a.numPedido||'').match(/(\d+)\s*$/)||['','0'])[1],10)||0;
+    const nb=parseInt((String(b.numPedido||'').match(/(\d+)\s*$/)||['','0'])[1],10)||0;
     return na-nb;
   });
 }
@@ -568,8 +568,8 @@ function copiarSeccion(insumo){
       ||(p.cliente||'').toLowerCase().includes(q)
       ||(p.producto||'').toLowerCase().includes(q);
   }).sort((a,b)=>{
-    const na=parseInt((a.numPedido||'P0').replace('P',''))||0;
-    const nb=parseInt((b.numPedido||'P0').replace('P',''))||0;
+    const na=parseInt((String(a.numPedido||'').match(/(\d+)\s*$/)||['','0'])[1],10)||0;
+    const nb=parseInt((String(b.numPedido||'').match(/(\d+)\s*$/)||['','0'])[1],10)||0;
     return na-nb;
   });
 

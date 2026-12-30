@@ -16,7 +16,8 @@
      un monto nuevo. El formulario envía &cliente=...&cantidad=N.
    ========================================================= */
 
-const SHEET_ID = '1zIM2d9d-ILpChn4EVlLFkkZY_Rgod0y3i1a0dxWNatQ';
+const SHEET_ID = '1zIM2d9d-ILpChn4EVlLFkkZY_Rgod0y3i1a0dxWNatQ'; // Archivo ACTIVO. Tras crear el 2027, pega aquí el ID nuevo.
+const SHEET_ID_2026 = '1zIM2d9d-ILpChn4EVlLFkkZY_Rgod0y3i1a0dxWNatQ'; // Archivo 2026: origen para copiar el catálogo al crear el 2027.
 const SHEET_NAME = 'NUEVO PEDIDO';
 const CLIENTES_SHEET = 'CLIENTES';
 const PRODUCTOS_SHEET = 'PRODUCTOS';
@@ -120,6 +121,70 @@ function instalarTriggerCache() {
 
 function onEditTainty_(e) {
   cacheInvalidar_();
+}
+
+/* =========================================================
+   CREAR EL CUADRO 2027 (ejecutar UNA sola vez)
+   ---------------------------------------------------------
+   En el editor de Apps Script: selecciona la función crearCuadro2027,
+   pulsa Ejecutar y autoriza. Crea un archivo nuevo y limpio llamado
+   "TAINTY — PEDIDOS 2027" con SOLO las 5 pestañas que usa la plataforma,
+   copiando la ESTRUCTURA (encabezados, formato) desde el cuadro 2026 y el
+   CATÁLOGO de CLIENTES y PRODUCTOS. No copia pedidos ni pagos: arranca en cero.
+   Al terminar, el ID del archivo nuevo sale en el registro de ejecución
+   (Ver → Registros) y como valor de retorno. Pega ese ID en SHEET_ID (arriba)
+   y vuelve a desplegar.
+   ========================================================= */
+function crearCuadro2027() {
+  const origen = SpreadsheetApp.openById(SHEET_ID_2026);
+  const nuevo = SpreadsheetApp.create('TAINTY — PEDIDOS 2027');
+  const nuevoId = nuevo.getId();
+
+  // Pestañas a llevar y si se limpian sus datos (true) o se copia su contenido
+  // completo como catálogo (false).
+  const pestanas = [
+    { nombre: 'NUEVO PEDIDO',   limpiar: true  },
+    { nombre: 'PAGOS',          limpiar: true  },
+    { nombre: 'INSUMOS_ESTADO', limpiar: true  },
+    { nombre: 'CLIENTES',       limpiar: false }, // catálogo: se conserva
+    { nombre: 'PRODUCTOS',      limpiar: false }  // catálogo: se conserva
+  ];
+
+  pestanas.forEach(function (p) {
+    const src = origen.getSheetByName(p.nombre);
+    if (!src) return;
+    const copia = src.copyTo(nuevo);   // copia estructura, formato y datos
+    copia.setName(p.nombre);
+    if (p.limpiar) {
+      // Deja solo la fila 1 (encabezados). Borra valores Y fórmulas de la fila 2
+      // en adelante: PAGOS pasa a llenarse 100% por código, sin arrastrar nada.
+      const filas = copia.getMaxRows();
+      if (filas > 1) {
+        copia.getRange(2, 1, filas - 1, copia.getMaxColumns()).clear({ contentsOnly: true });
+      }
+    }
+  });
+
+  // Elimina la hoja por defecto ("Hoja 1"/"Sheet1") que crea el archivo nuevo.
+  nuevo.getSheets().forEach(function (sh) {
+    const esNuestra = pestanas.some(function (p) { return p.nombre === sh.getName(); });
+    if (!esNuestra && nuevo.getSheets().length > 1) nuevo.deleteSheet(sh);
+  });
+
+  // Deja NUEVO PEDIDO como primera pestaña.
+  const primera = nuevo.getSheetByName('NUEVO PEDIDO');
+  if (primera) { nuevo.setActiveSheet(primera); nuevo.moveActiveSheet(1); }
+
+  // Instala el disparador de caché sobre el archivo NUEVO.
+  try {
+    ScriptApp.newTrigger('onEditTainty_').forSpreadsheet(nuevoId).onEdit().create();
+  } catch (e) {}
+
+  const url = nuevo.getUrl();
+  Logger.log('✅ Archivo 2027 creado.');
+  Logger.log('ID (pégalo en SHEET_ID): ' + nuevoId);
+  Logger.log('URL: ' + url);
+  return 'ID del nuevo cuadro 2027: ' + nuevoId + '  —  ' + url;
 }
 
 function doPost(e) {
@@ -236,10 +301,10 @@ function guardarNuevoPedido(data) {
   for (let i = 1; i < colA.length; i++) {
     if (colA[i][0] === '') { nuevaFila = i + 1; break; }
   }
-  const filaAnterior = sheet.getRange(nuevaFila - 1, 1).getValue().toString();
-  const ultimoNum = parseInt(filaAnterior.replace('P', '')) || 211;
-  const nuevoPedido = 'P' + String(ultimoNum + 1).padStart(4, '0');
   const fechaBase = new Date(data.fecha + 'T12:00:00');
+  // ID año-consciente: 2027-0001, 2027-0002, ... Reinicia por año y nunca
+  // repite dentro del mismo cuadro. En un archivo nuevo vacío arranca en -0001.
+  const nuevoPedido = siguienteNumPedido_(sheet, fechaBase.getFullYear());
   const fechaFormateada = Utilities.formatDate(fechaBase, 'America/Lima', 'dd/MM/yyyy');
   const cantidad = parseInt(data.cantidad);
   const precio = parseFloat(data.precio);
@@ -316,29 +381,60 @@ function guardarNuevoPedido(data) {
 
   SpreadsheetApp.flush();
 
-  // Reflejar el abono inicial del formulario en la hoja PAGOS. Sin esto, el
-  // valor por defecto de PAGOS rellena el 1er abono con el monto total y el
-  // pedido aparece como "pago completo" aunque el abono sea parcial o cero.
-  // Espejo de lo que hace registrarAbono, pero con el abono inicial del pedido.
+  // Escribir la fila COMPLETA en la hoja PAGOS (sin fórmulas que arrastrar).
+  // El formulario alimenta PAGOS directamente: N° pedido, fecha, cliente,
+  // cantidad, producto, monto total, 1er abono, fecha y restante. Así "lo que
+  // se debe y lo que no" queda calculado en cada registro, al instante.
+  // Columnas PAGOS (1-indexado): 1 N°pedido, 2 fecha, 3 cliente, 4 cantidad,
+  // 5 producto, 6 monto total, 7 abono1, 8 fecha1, 9 restante1, 10-18 abonos
+  // 2-4 (vacíos al crear), 19 detalle.
   try {
     const sheetPagos = ss.getSheetByName('PAGOS');
     if (sheetPagos) {
-      const dataPagos = sheetPagos.getDataRange().getValues();
-      for (let i = 1; i < dataPagos.length; i++) {
-        if (dataPagos[i][0] === nuevoPedido) {
-          const restante = Math.max(0, montoTotal - abono);
-          sheetPagos.getRange(i + 1, 7).setValue(abono > 0 ? abono : '');            // 1er abono
-          sheetPagos.getRange(i + 1, 8).setValue(abono > 0 ? fechaFormateada : '');  // fecha 1er abono
-          sheetPagos.getRange(i + 1, 9).setValue(restante);                           // restante tras 1er abono
-          sheetPagos.getRange(i + 1, 19).setValue((abono > 0 && restante <= 0) ? 'PAGO REALIZADO' : ''); // detalle
-          break;
-        }
+      const restante = Math.max(0, montoTotal - abono);
+      const detalle = (abono > 0 && restante <= 0) ? 'PAGO REALIZADO' : '';
+      // Buscar si ya existe una fila para este pedido; si no, usar la 1ª vacía.
+      const colAp = sheetPagos.getRange('A:A').getValues();
+      let filaPago = 0;
+      for (let i = 1; i < colAp.length; i++) {
+        if (colAp[i][0] === nuevoPedido) { filaPago = i + 1; break; }
+        if (colAp[i][0] === '' && filaPago === 0) { filaPago = i + 1; }
       }
+      if (filaPago === 0) filaPago = sheetPagos.getLastRow() + 1;
+      // Fila de 19 columnas: abonos 2-4 (cols 10-18) quedan en blanco.
+      const filaDatos = [
+        nuevoPedido, fechaFormateada, data.cliente, cantidad, data.producto,
+        montoTotal,
+        abono > 0 ? abono : '', abono > 0 ? fechaFormateada : '', restante,
+        '', '', '', '', '', '', '', '', '',
+        detalle
+      ];
+      sheetPagos.getRange(filaPago, 1, 1, filaDatos.length).setValues([filaDatos]);
+      try { sheetPagos.getRange(filaPago, 1, 1, filaDatos.length).setHorizontalAlignment('center'); } catch(e) {}
       SpreadsheetApp.flush();
     }
   } catch(e) {}
 
   return { success: true, pedido: nuevoPedido };
+}
+
+/**
+ * Siguiente N° de pedido con formato año-consciente: "AAAA-####".
+ * Busca en la columna A el mayor correlativo con el prefijo del año y le suma 1.
+ * En un cuadro nuevo y vacío arranca en "AAAA-0001".
+ */
+function siguienteNumPedido_(sheet, anio) {
+  const prefijo = String(anio) + '-';
+  const colA = sheet.getRange('A:A').getValues();
+  let maxNum = 0;
+  for (let i = 1; i < colA.length; i++) {
+    const v = String(colA[i][0] || '');
+    if (v.indexOf(prefijo) === 0) {
+      const n = parseInt(v.slice(prefijo.length), 10) || 0;
+      if (n > maxNum) maxNum = n;
+    }
+  }
+  return prefijo + String(maxNum + 1).padStart(4, '0');
 }
 
 function sumarDiasHabiles(fecha, dias) {
@@ -385,6 +481,13 @@ function doGet(e) {
     const lastRow = sheet.getLastRow();
     const ultimo = lastRow > 1 ? sheet.getRange(lastRow, 1).getValue() : 'P0211';
     result = { ultimo: ultimo };
+  } else if (e && e.parameter && e.parameter.action === 'ultimoNum') {
+    // Devuelve el PRÓXIMO N° de pedido ya formateado (p. ej. "2027-0001"),
+    // para que el formulario lo previsualice. Acepta &anio= opcional.
+    const ss = SpreadsheetApp.openById(SHEET_ID);
+    const sheet = ss.getSheetByName(SHEET_NAME);
+    const anio = parseInt(e.parameter.anio, 10) || new Date().getFullYear();
+    result = { success: true, siguiente: siguienteNumPedido_(sheet, anio) };
   } else if (e && e.parameter && e.parameter.action === 'repararPagosIniciales') {
     // Repara filas de PAGOS afectadas por el bug del abono por defecto.
     // Usar &dry=1 para solo previsualizar (no escribe nada).

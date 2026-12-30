@@ -1050,11 +1050,10 @@ function copiarPreview() {
 
 async function estimarNumeroPedido() {
   try {
-    const data = await jsonp(`${SCRIPT_URL}?action=ultimoNum`);
-    if (data && data.success) {
-      const num = (parseInt(data.ultimo) || 0) + 1;
-      return 'P' + String(num).padStart(4,'0');
-    }
+    const f = (document.getElementById('f-fecha') || {}).value || '';
+    const anio = f ? f.slice(0, 4) : new Date().getFullYear();
+    const data = await jsonp(`${SCRIPT_URL}?action=ultimoNum&anio=${anio}`);
+    if (data && data.success && data.siguiente) return data.siguiente;
   } catch(e) {}
   return '(registrado)';
 }
